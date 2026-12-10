@@ -1,2 +1,0 @@
--- AlterTable
-ALTER TABLE "Message" ADD COLUMN     "timestamp" TIMESTAMP(3) NOT NULL DEFAULT '2026-12-01 04:48:53.956 +00:00';
