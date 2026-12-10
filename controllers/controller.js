@@ -30,9 +30,11 @@ async function signUpPost(req, res) {
   
   const hashedPassword = await bcrypt.hash(password, 10);
 
-  await db.createUser(username, hashedPassword);
+  const newUser = await db.createUser(username, hashedPassword);
 
-  res.status(200).json({ message: "User created succesfully!" });
+  return res.send(newUser);
+
+  // res.status(200).json({ message: "User created succesfully!" });
 
 };
 
@@ -150,9 +152,11 @@ async function createCommentPost(req, res) {
 
   try {
 
-    await db.createComment(content, authorName, postId);    
+    const newComment = await db.createComment(content, authorName, postId);    
 
-    res.status(200).json({ message: "Comment created succesfully!" });
+    return newComment;
+
+    // res.status(200).json({ message: "Comment created succesfully!" });
 
   } catch(error) {
 

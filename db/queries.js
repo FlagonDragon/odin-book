@@ -11,6 +11,8 @@ async function createUser(username, password) {
   });
 
   console.log("Created user:", user);
+
+  return user;
   
 }
 
@@ -67,6 +69,8 @@ async function createComment(content, authorName, postId) {
   });
 
   console.log("Created comment:", comment);
+
+  return comment;
   
 }
 
