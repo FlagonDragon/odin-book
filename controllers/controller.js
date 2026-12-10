@@ -10,25 +10,11 @@ function homeGet(req, res) {
 
 };
 
-async function userGet(req, res) {
+async function protectedGet(req, res) {
 
-  const { username } = req.params;
-
-  const user = await db.getUser(username);
-
-  console.log(user);
-  
-  return res.send(user);
-
-};
-
-async function usersGet(req, res) {
-
-  const users = await db.getUsers();
-
-  console.log(users);
-  
-  return res.send(users);
+  return res.status(200).json({ 
+    message: "Accessed protected route succesfully!" 
+  });
 
 };
 
@@ -81,6 +67,34 @@ async function logInPost(req, res) {
 
 };
 
+async function userGet(req, res) {
+
+  const { username } = req.params;
+
+  const user = await db.getUser(username);
+
+  console.log(user);
+  
+  return res.send(user);
+
+};
+
+async function usersGet(req, res) {
+
+  const users = await db.getUsers();
+
+  console.log(users);
+  
+  return res.send(users);
+
+};
+
+function userIdGet(req, res) {
+
+  return res.send(users[req.params.userId]);
+
+};
+
 async function statusPost(req, res) {
 
   const { username, status } = req.body;
@@ -91,131 +105,99 @@ async function statusPost(req, res) {
 
 };
 
-async function onlinePost(req, res) {
 
-  const { username, online } = req.body;
+async function createPostPost(req, res) {
 
-  await db.updateOnline(username, online);
-  
-  res.status(200).json({ message: "Online status updated succesfully!" });
+  const { title, content, authorName } = req.body;
 
-};
+  try {
 
-async function protectedGet(req, res) {
+    const newPost = await db.createPost(title, content, authorName);
 
-  return res.status(200).json({ 
-    message: "Accessed protected route succesfully!" 
-  });
+    return res.send(newPost);
 
-};
+  } catch(error) {
 
-async function chatPost(req, res) {
-
-  const { username1, username2, group, usernames, title } = req.body;
-
-  console.log('body: ');
-
-  console.log(req.body);
-
-  if (group) {
-
-    try {
-  
-      const newGroup = await db.createGroupChat(usernames, title);
-
-      return res.status(200).json({ message: "Group chat created succesfully!", newGroup: newGroup });
-
-    } catch(error) {
-
-      return res.status.json({ message: error });
-
-    }
-
-  } else {
-
-    try {
-  
-      const newChat = await db.createChat(username1, username2);
-
-      return res.send(newChat)
-
-    } catch(error) {
-
-      return res.status.json({ message: error });
-
-    }
+    return res.status(500).json({ error });
 
   }
 
 };
 
-async function userChatsGet(req, res) {
+async function postsGet(req, res) {
 
-  const { userId } = req.params;
+  const posts = await db.getPosts();
 
-  console.log('body: ');
+  console.log(posts);
 
-  console.log(req.body);
-  
-  const chats = await db.getUserChats(userId);
-
-  console.log(chats);
-  
-  return res.send(chats)
+  return res.send(posts);
 
 };
 
-async function messagePost(req, res) {
+async function postIdGet(req, res) {
 
-  const { content, username, chatId, image, source } = req.body;
+  const { postId } = req.params;
 
-  console.log('body: ');
+  const comments = await db.getComments(postId);
 
-  console.log(req.body);
+  return res.send(comments);
 
-  if (image && source ) {
-    
-    await db.createImageMsg(username, chatId, source);
+};
 
-    res.status(200).json({ message: "ImageMsg created succesfully!" });
+async function createCommentPost(req, res) {
 
-  } else {
-  
-    await db.createMessage(content, username, chatId);
+  const { content, authorName, postId } = req.body;
 
-    res.status(200).json({ message: "Message created succesfully!" });
+  try {
+
+    await db.createComment(content, authorName, postId);    
+
+    res.status(200).json({ message: "Comment created succesfully!" });
+
+  } catch(error) {
+
+    return res.status(500).send(error);
 
   }
 
 };
 
-async function chatMessagesGet(req, res) {
+async function deleteCommentPost(req, res) {
 
-  const { chatId } = req.params;
+  const { commentId } = req.body;
 
-  console.log('body: ');
+  console.log(commentId);
 
-  console.log(req.body);
-  
-  const messages = await db.getChatMessages(chatId);
+  try {
 
-  console.log(messages);
-  
-  return res.send(messages)
+    await db.deleteComment(commentId);    
+
+    res.status(200).json({ message: "Comment deleted succesfully!" });
+
+  } catch(error) {
+
+    return res.status(500).json({
+      error: error,
+      commentId: commentId
+    });
+
+  }
 
 };
 
 export default {
   homeGet,
-  userGet,
-  usersGet,
-  statusPost,
-  onlinePost,
+  protectedGet,
   signUpPost,
   logInPost,
-  protectedGet,
-  chatPost,
-  userChatsGet,
-  messagePost,
-  chatMessagesGet
+  userGet,
+  usersGet,
+  userIdGet,
+  statusPost,
+  postsGet,
+  createPostPost,
+  postsGet,
+  postIdGet,
+  createCommentPost,
+  deleteCommentPost,
 }

@@ -6,7 +6,7 @@ async function createUser(username, password) {
   const user = await prisma.user.create({
     data: {
       username: username,
-      password: password
+      password: password,
     },
   });
 
@@ -32,168 +32,74 @@ async function getUsers() {
   
 }
 
-async function updateStatus(username, status) {
+async function createPost(title, content, authorName) {
 
-  const updateUser = await prisma.user.update({
-    where: { username: username },
-    data: { status: status},
-  });
-
-  console.log("Update user:", updateUser);
-   
-}
-
-async function updateOnline(username, online) {
-
-  const updateUser = await prisma.user.update({
-    where: { username: username },
-    data: { online: online},
-  });
-
-  console.log("Update user:", updateUser);
-   
-}
-
-async function getChat(chatId) {
-
-  const chat = await prisma.chat.findUnique({
-    where: { id: Number(chatId) },
-    include: {
-      users: true,
-    },
-  });
-
-  return chat;
-  
-}
-
-async function createChat(username1, username2) {
-
-  const chat = await prisma.chat.create({
+  const post = await prisma.post.create({
     data: {
-      users: {
-        connect: [{ username: username1 }, { username: username2 }], 
-      }, 
-    },
-    include: {
-      users: true,
-    },
-  });
-
-  console.log("Created chat:", chat);
-
-  return chat;
-  
-}
-
-async function createGroupChat(usernames, title) {
-
-  // console.log('sent usernames: ');
-  // console.log(usernames);
-  // console.log(typeof usernames);
-
-  if ((typeof usernames) == 'string') {
-    usernames = JSON.parse(usernames);
-  }
-  
-  //change array to object format accepted by prisma, replacing each 'example' array element with {username: 'example'}
-  let objectsArr = [];
-  usernames.forEach(username => {
-    console.log(username);
-    objectsArr.push({ username: username })
-  });
-
-  const groupChat = await prisma.chat.create({
-    data: {
-      users: {
-        connect: objectsArr, 
-      }, 
       title: title,
-      group: true,
-    },
-    include: {
-      users: true,
-    },
-  });
-  
-  console.log("Created group chat:", groupChat);
-
-  return groupChat;
-  
-}
-
-async function getUserChats(userId) {
-
-  const chats = await prisma.chat.findMany({
-    where: { 
-      users: {
-        some: {
-          id: Number(userId),
-        },
-      },
-    },
-    include: {
-      users: true,
-      messages: true,
+      content: content,
+      authorName: authorName,
     },
   });
 
-  return chats;
+  console.log("Created post:", post);
+
+  return post;
   
 }
 
-async function createMessage(content, username, chatId) {
+async function getPosts() {
 
-  const message = await prisma.message.create({
+  const posts = await prisma.post.findMany();
+
+  return posts;
+  
+}
+
+async function createComment(content, authorName, postId) {
+
+  const comment = await prisma.comment.create({
     data: {
       content: content,
-      username: username,
-      chatId: Number(chatId)
+      authorName: authorName,
+      postId: Number(postId),
     },
   });
 
-  console.log("Created message:", message);
+  console.log("Created comment:", comment);
   
 }
 
-async function createImageMsg(username, chatId, source) {
+async function getComments(postId) {
 
-  const imageMsg = await prisma.message.create({
-    data: {
-      username: username,
-      chatId: Number(chatId),
-      image: true,
-      source: source
-    },
+  const comments = await prisma.comment.findMany({
+    where: { postId: Number(postId) },
   });
 
-  console.log("Created imageMsg:", imageMsg);
+  return comments;
   
 }
 
-async function getChatMessages(chatId) {
+async function deleteComment(commentId) {
 
-  const messages = await prisma.message.findMany({
-    where: { 
-      chatId: Number(chatId),
-    }
+  console.log(commentId);
+
+  await prisma.comment.delete({
+    where: { id: Number(commentId) },
   });
 
-  return messages;
-  
+  console.log('Comment deleted');
+ 
 }
 
 export default {
   createUser,
   getUser,
   getUsers,
-  updateStatus,
-  updateOnline,
-  getChat,
-  createChat,
-  createGroupChat,
-  getUserChats,
-  createMessage,
-  createImageMsg,
-  getChatMessages
-}
+  createPost,
+  getPosts,
+  createComment,
+  getComments,
+  deleteComment
+};
+

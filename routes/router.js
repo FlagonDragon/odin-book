@@ -6,27 +6,25 @@ const router = Router();
 
 router.get("/", controller.homeGet);
 
-router.get("/user/:username", controller.userGet);
+router.get('/users', controller.usersGet);
 
-router.get("/users", controller.usersGet);
+router.get('/users/:userId', controller.userIdGet);
+
+router.get('/posts/', controller.postsGet);
+
+router.get('/posts/:postId', controller.postIdGet);
 
 router.post('/sign-up', controller.signUpPost);
 
-router.post("/log-in", controller.logInPost);
+router.post('/log-in', controller.logInPost);
 
-router.post("/status", controller.statusPost);
+router.post('/create-post', controller.createPostPost);
 
-router.post("/online", controller.onlinePost);
+router.post('/create-comment', controller.createCommentPost);
 
-router.get('/protected', passport.authenticate('jwt', { session: false }), controller.protectedGet);
+router.post('/delete-comment', controller.deleteCommentPost);
 
-router.post("/chat", controller.chatPost);
-
-router.get("/user-chats/:userId", passport.authenticate('jwt', { session: false }), controller.userChatsGet);
-
-router.post("/message", controller.messagePost);
-
-router.get("/chat-messages/:chatId", controller.chatMessagesGet);
+router.get('/protected', controller.protectedGet);
 
 export {
     router
