@@ -34,6 +34,48 @@ async function getUsers() {
   
 }
 
+async function getFollowers(username) {
+
+  console.log('username is: '+username);
+  
+  const user = await prisma.user.findUnique({
+    where: { username: username },
+    include: {
+      followers: true,
+    },
+  });
+
+  console.log(user);
+
+  return user;
+  
+}
+
+async function followUser(username, followerName) {
+
+  let follower = await getUser(followerName);
+
+  console.log('follower: ');
+  console.log(follower);
+
+  const userUpdate = await prisma.user.update({
+    where: {
+      username: username,
+    },
+    data: {
+      followers: {
+        connect: follower,
+      },
+    },
+  });
+
+  console.log('Followers update: ');
+  console.log(userUpdate);
+
+  return userUpdate;
+  
+}
+
 async function createPost(title, content, authorName) {
 
   const post = await prisma.post.create({
@@ -100,6 +142,8 @@ export default {
   createUser,
   getUser,
   getUsers,
+  getFollowers,
+  followUser,
   createPost,
   getPosts,
   createComment,

@@ -107,6 +107,30 @@ async function statusPost(req, res) {
 
 };
 
+async function followGet(req, res) {
+
+  const { username } = req.params;
+
+  console.log(username);
+  console.log(typeof username);
+
+  const user = await db.getFollowers(username);
+
+  return res.send(user);
+
+};
+
+async function followPost(req, res) {
+
+  const { username, followerName } = req.body;
+
+  const updateUser = await db.followUser(username, followerName);
+
+  return res.send(updateUser);
+  
+  res.status(200).json({ message: "Followers updated succesfully!" });
+
+};
 
 async function createPostPost(req, res) {
 
@@ -154,7 +178,7 @@ async function createCommentPost(req, res) {
 
     const newComment = await db.createComment(content, authorName, postId);    
 
-    return newComment;
+    return res.send(newComment);
 
     // res.status(200).json({ message: "Comment created succesfully!" });
 
@@ -198,6 +222,8 @@ export default {
   usersGet,
   userIdGet,
   statusPost,
+  followGet,
+  followPost,
   postsGet,
   createPostPost,
   postsGet,

@@ -10,6 +10,12 @@ router.get('/users', controller.usersGet);
 
 router.get('/users/:userId', controller.userIdGet);
 
+router.get('/users/:userId', controller.userIdGet);
+
+router.get('/follow/:username', controller.followGet);
+
+router.post('/follow', controller.followPost);
+
 router.get('/posts/', controller.postsGet);
 
 router.get('/posts/:postId', controller.postIdGet);
