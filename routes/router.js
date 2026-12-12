@@ -8,11 +8,7 @@ router.get("/", controller.homeGet);
 
 router.get('/users', controller.usersGet);
 
-router.get('/users/:userId', controller.userIdGet);
-
-router.get('/users/:userId', controller.userIdGet);
-
-router.get('/follow/:username', controller.followGet);
+router.get('/users/:username', controller.userGet);
 
 router.post('/follow', controller.followPost);
 

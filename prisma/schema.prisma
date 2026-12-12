@@ -41,6 +41,6 @@ model Comment {
   content   String
   author    User    @relation(fields: [authorName], references: [username]) 
   authorName String 
-  post    Post[]
+  post    Post      @relation(fields: [postId], references: [id]) 
   postId  Int @default(1)
 }

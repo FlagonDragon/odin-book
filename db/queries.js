@@ -20,6 +20,12 @@ async function getUser(username) {
 
   const user = await prisma.user.findUnique({
     where: { username: username },
+    include: {
+      followers: true,
+      following: true,
+      requesters: true,
+      requesting: true,
+    },
   });
 
   return user;
@@ -31,23 +37,6 @@ async function getUsers() {
   const users = await prisma.user.findMany();
 
   return users;
-  
-}
-
-async function getFollowers(username) {
-
-  console.log('username is: '+username);
-  
-  const user = await prisma.user.findUnique({
-    where: { username: username },
-    include: {
-      followers: true,
-    },
-  });
-
-  console.log(user);
-
-  return user;
   
 }
 
@@ -100,6 +89,23 @@ async function getPosts() {
   
 }
 
+async function getPost(postId) {
+
+  // const comments = await prisma.comment.findMany({
+  //   where: { postId: Number(postId) },
+  // });
+
+  const post = await prisma.post.findUnique({
+    where: { id: Number(postId) },
+    include: {
+      comments: true,
+    },
+  });
+
+  return post;
+  
+}
+
 async function createComment(content, authorName, postId) {
 
   const comment = await prisma.comment.create({
@@ -113,16 +119,6 @@ async function createComment(content, authorName, postId) {
   console.log("Created comment:", comment);
 
   return comment;
-  
-}
-
-async function getComments(postId) {
-
-  const comments = await prisma.comment.findMany({
-    where: { postId: Number(postId) },
-  });
-
-  return comments;
   
 }
 
@@ -142,12 +138,11 @@ export default {
   createUser,
   getUser,
   getUsers,
-  getFollowers,
   followUser,
   createPost,
   getPosts,
+  getPost,
   createComment,
-  getComments,
   deleteComment
 };
 

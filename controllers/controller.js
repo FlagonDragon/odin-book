@@ -91,9 +91,13 @@ async function usersGet(req, res) {
 
 };
 
-function userIdGet(req, res) {
+async function usernameGet(req, res) {
 
-  return res.send(users[req.params.userId]);
+  const { username } = req.params;
+
+  const user = await db.getUser(username);
+
+  return res.send(user);
 
 };
 
@@ -107,19 +111,6 @@ async function statusPost(req, res) {
 
 };
 
-async function followGet(req, res) {
-
-  const { username } = req.params;
-
-  console.log(username);
-  console.log(typeof username);
-
-  const user = await db.getFollowers(username);
-
-  return res.send(user);
-
-};
-
 async function followPost(req, res) {
 
   const { username, followerName } = req.body;
@@ -128,8 +119,6 @@ async function followPost(req, res) {
 
   return res.send(updateUser);
   
-  res.status(200).json({ message: "Followers updated succesfully!" });
-
 };
 
 async function createPostPost(req, res) {
@@ -164,9 +153,9 @@ async function postIdGet(req, res) {
 
   const { postId } = req.params;
 
-  const comments = await db.getComments(postId);
+  const post = await db.getPost(postId);
 
-  return res.send(comments);
+  return res.send(post);
 
 };
 
@@ -220,9 +209,8 @@ export default {
   logInPost,
   userGet,
   usersGet,
-  userIdGet,
+  usernameGet,
   statusPost,
-  followGet,
   followPost,
   postsGet,
   createPostPost,
