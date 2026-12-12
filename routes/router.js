@@ -6,6 +6,10 @@ const router = Router();
 
 router.get("/", controller.homeGet);
 
+router.post('/sign-up', controller.signUpPost);
+
+router.post('/log-in', controller.logInPost);
+
 router.get('/users', controller.usersGet);
 
 router.get('/users/:username', controller.userGet);
@@ -16,11 +20,9 @@ router.get('/posts/', controller.postsGet);
 
 router.get('/posts/:postId', controller.postIdGet);
 
-router.post('/sign-up', controller.signUpPost);
-
-router.post('/log-in', controller.logInPost);
-
 router.post('/create-post', controller.createPostPost);
+
+router.post('/like-post', controller.likePostPost);
 
 router.post('/create-comment', controller.createCommentPost);
 

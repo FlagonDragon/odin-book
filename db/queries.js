@@ -44,6 +44,9 @@ async function followUser(username, followerName) {
 
   let follower = await getUser(followerName);
 
+  console.log('username: ');
+  console.log(username);
+
   console.log('follower: ');
   console.log(follower);
 
@@ -53,7 +56,7 @@ async function followUser(username, followerName) {
     },
     data: {
       followers: {
-        connect: follower,
+        connect: {username: follower.username},
       },
     },
   });
@@ -98,11 +101,81 @@ async function getPost(postId) {
   const post = await prisma.post.findUnique({
     where: { id: Number(postId) },
     include: {
+      likedBy: true,
       comments: true,
     },
   });
 
   return post;
+  
+}
+
+async function likePost(postId, username, likesNum, status) {
+
+  let user = await getUser(username);
+
+  let postUpdate;
+
+  if (status == true || status == 'true') {
+
+    console.log('IT BE TRUEEE');
+    console.log('user: ');
+    console.log(user.username);
+    
+    postUpdate = await prisma.post.update({
+      where: {
+        id: Number(postId),
+      },
+      data: {
+        likes: Number(likesNum),
+        likedBy: {
+          connect: {username: user.username},
+        },
+      },
+    });
+
+  }
+
+  if (status == false || status == 'false') {
+
+    let likedByArr = []
+
+    const post = await getPost(postId);
+
+    for (let user of post.likedBy) {      
+
+      if (user.username != username) {
+        likedByArr.push(user.username);
+      }
+
+    }
+  
+    console.log('LIKED BY ARRAY: ');
+    console.log(likedByArr);
+
+    let objectsArr = [];
+    likedByArr.forEach(username => {
+      console.log(username);
+      objectsArr.push({ username: username })
+    });
+
+    console.log('OBJECTS ARRAY: ');
+    console.log(objectsArr);
+    
+    postUpdate = await prisma.post.update({
+      where: {
+        id: Number(postId),
+      },
+      data: {
+        likes: Number(likesNum),
+        likedBy: objectsArr
+      },
+    });
+
+  }
+
+  console.log('Post update: ');
+  console.log(postUpdate);
   
 }
 
@@ -142,6 +215,7 @@ export default {
   createPost,
   getPosts,
   getPost,
+  likePost,
   createComment,
   deleteComment
 };

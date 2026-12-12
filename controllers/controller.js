@@ -115,6 +115,8 @@ async function followPost(req, res) {
 
   const { username, followerName } = req.body;
 
+  console.log(req.body);
+
   const updateUser = await db.followUser(username, followerName);
 
   return res.send(updateUser);
@@ -156,6 +158,24 @@ async function postIdGet(req, res) {
   const post = await db.getPost(postId);
 
   return res.send(post);
+
+};
+
+async function likePostPost(req, res) {
+
+  const { postId, username, likesNum, status } = req.body;
+
+  try {
+
+    await db.likePost(postId, username, likesNum, status);    
+
+    return res.status(200).json({ message: "Post updated succesfully!" });
+
+  } catch(error) {
+
+    return res.status(500).send(error);
+
+  }
 
 };
 
@@ -216,6 +236,7 @@ export default {
   createPostPost,
   postsGet,
   postIdGet,
+  likePostPost,
   createCommentPost,
   deleteCommentPost,
 }
