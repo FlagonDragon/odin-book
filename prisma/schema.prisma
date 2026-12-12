@@ -20,15 +20,19 @@ model User {
   comments Comment[]
   followers User[]  @relation("UserFollows")
   following  User[]  @relation("UserFollows")
+  requesters User[]  @relation("UserRequests")
+  requesting  User[]  @relation("UserRequests")
+  liked Post[] @relation("PostLikes")
 
 } 
 model Post { 
   id        Int     @id @default(autoincrement()) 
   title     String
   content   String
-  likes     Int     @default(0)
   author    User    @relation(fields: [authorName], references: [username]) 
   authorName String 
+  likes     Int     @default(0) 
+  likedBy   User[]  @relation("PostLikes")
   comments Comment[]
 }
 
