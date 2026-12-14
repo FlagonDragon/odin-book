@@ -34,27 +34,28 @@ async function getUser(username) {
 
 async function getUsers() {
 
-  const users = await prisma.user.findMany();
+  const users = await prisma.user.findMany({
+    include: {
+      followers: true,
+      following: true,
+      requesters: true,
+      requesting: true,
+    },
+  });
 
   return users;
   
 }
 
-async function followUser(username, followerName, status) {
+async function followUser(username, followerName, action) {
 
   let follower = await getUser(followerName);
 
-  console.log('username: ');
-  console.log(username);
-
-  console.log('follower: ');
-  console.log(follower);
-
   let userUpdate;
 
-  // follow if status true, unfollow if status false
+  // follow if action add, unfollow if action remove
 
-  if (status == true || status == 'true') {
+  if (action == 'add') {
 
     userUpdate = await prisma.user.update({
       where: {
@@ -70,7 +71,7 @@ async function followUser(username, followerName, status) {
   }
 
   
-  if (status == false || status == 'false') {
+  if (action == 'remove') {
 
     let followersArr = []
 
@@ -83,9 +84,6 @@ async function followUser(username, followerName, status) {
       }
 
     }
-  
-    console.log('FOLLOWERS ARRAY: ');
-    console.log(followersArr);
 
     let objectsArr = [];
     followersArr.forEach(username => {
@@ -93,9 +91,6 @@ async function followUser(username, followerName, status) {
       objectsArr.push({ username: username })
     });
 
-    console.log('OBJECTS ARRAY: ');
-    console.log(objectsArr);
-    
     userUpdate = await prisma.user.update({
       where: {
         username: username,
@@ -110,6 +105,70 @@ async function followUser(username, followerName, status) {
   }
 
   console.log('Followers update: ');
+  console.log(userUpdate);
+
+  return userUpdate;
+  
+}
+
+async function requestUser(username, requesterName, action) {
+
+  let requester = await getUser(requesterName);
+
+  let userUpdate;
+
+  // request if action add, dismiss if action remove
+
+  if (action == 'add') {
+
+    userUpdate = await prisma.user.update({
+      where: {
+        username: username,
+      },
+      data: {
+        requesters: {
+          connect: {username: requester.username},
+        },
+      },
+    });
+
+  }
+
+  
+  if (action == 'remove') {
+
+    let requestersArr = []
+
+    const requestedUser = await getUser(username);
+
+    for (let user of requestedUser.requesters) {      
+
+      if (user.username != requesterName) {
+        requestersArr.push(user.username);
+      }
+
+    }
+
+    let objectsArr = [];
+    requestersArr.forEach(username => {
+      console.log(username);
+      objectsArr.push({ username: username })
+    });
+
+    userUpdate = await prisma.user.update({
+      where: {
+        username: username,
+      },
+      data: {
+        requesters: {
+          set: objectsArr
+        }
+      },
+    });
+
+  }
+
+  console.log('Requests update: ');
   console.log(userUpdate);
 
   return userUpdate;
@@ -134,17 +193,17 @@ async function createPost(title, content, authorName) {
 
 async function getPosts() {
 
-  const posts = await prisma.post.findMany();
+  const posts = await prisma.post.findMany({
+    include: {
+      likedBy: true,
+    },
+  });
 
   return posts;
   
 }
 
 async function getPost(postId) {
-
-  // const comments = await prisma.comment.findMany({
-  //   where: { postId: Number(postId) },
-  // });
 
   const post = await prisma.post.findUnique({
     where: { id: Number(postId) },
@@ -158,18 +217,14 @@ async function getPost(postId) {
   
 }
 
-async function likePost(postId, username, likesNum, status) {
+async function likePost(postId, username, likesNum, action) {
 
   let user = await getUser(username);
 
   let postUpdate;
 
-  // like if status true, remove like if status false
-  if (status == true || status == 'true') {
-
-    console.log('IT BE TRUEEE');
-    console.log('user: ');
-    console.log(user.username);
+  // like if action add, remove like if action remove
+  if (action == 'add') {
     
     postUpdate = await prisma.post.update({
       where: {
@@ -185,7 +240,7 @@ async function likePost(postId, username, likesNum, status) {
 
   }
 
-  if (status == false || status == 'false') {
+  if (action == 'remove') {
 
     let likedByArr = []
 
@@ -198,9 +253,6 @@ async function likePost(postId, username, likesNum, status) {
       }
 
     }
-  
-    console.log('LIKED BY ARRAY: ');
-    console.log(likedByArr);
 
     let objectsArr = [];
     likedByArr.forEach(username => {
@@ -208,11 +260,6 @@ async function likePost(postId, username, likesNum, status) {
       objectsArr.push({ username: username })
     });
 
-    console.log('OBJECTS ARRAY: ');
-    console.log(objectsArr);
-
-
-    
     postUpdate = await prisma.post.update({
       where: {
         id: Number(postId),
@@ -265,6 +312,7 @@ export default {
   getUser,
   getUsers,
   followUser,
+  requestUser,
   createPost,
   getPosts,
   getPost,
