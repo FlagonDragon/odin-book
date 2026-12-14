@@ -40,7 +40,7 @@ async function getUsers() {
   
 }
 
-async function followUser(username, followerName) {
+async function followUser(username, followerName, status) {
 
   let follower = await getUser(followerName);
 
@@ -50,16 +50,64 @@ async function followUser(username, followerName) {
   console.log('follower: ');
   console.log(follower);
 
-  const userUpdate = await prisma.user.update({
-    where: {
-      username: username,
-    },
-    data: {
-      followers: {
-        connect: {username: follower.username},
+  let userUpdate;
+
+  // follow if status true, unfollow if status false
+
+  if (status == true || status == 'true') {
+
+    userUpdate = await prisma.user.update({
+      where: {
+        username: username,
       },
-    },
-  });
+      data: {
+        followers: {
+          connect: {username: follower.username},
+        },
+      },
+    });
+
+  }
+
+  
+  if (status == false || status == 'false') {
+
+    let followersArr = []
+
+    const followedUser = await getUser(username);
+
+    for (let user of followedUser.followers) {      
+
+      if (user.username != followerName) {
+        followersArr.push(user.username);
+      }
+
+    }
+  
+    console.log('FOLLOWERS ARRAY: ');
+    console.log(followersArr);
+
+    let objectsArr = [];
+    followersArr.forEach(username => {
+      console.log(username);
+      objectsArr.push({ username: username })
+    });
+
+    console.log('OBJECTS ARRAY: ');
+    console.log(objectsArr);
+    
+    userUpdate = await prisma.user.update({
+      where: {
+        username: username,
+      },
+      data: {
+        followers: {
+          set: objectsArr
+        }
+      },
+    });
+
+  }
 
   console.log('Followers update: ');
   console.log(userUpdate);
@@ -116,6 +164,7 @@ async function likePost(postId, username, likesNum, status) {
 
   let postUpdate;
 
+  // like if status true, remove like if status false
   if (status == true || status == 'true') {
 
     console.log('IT BE TRUEEE');
@@ -161,6 +210,8 @@ async function likePost(postId, username, likesNum, status) {
 
     console.log('OBJECTS ARRAY: ');
     console.log(objectsArr);
+
+
     
     postUpdate = await prisma.post.update({
       where: {
@@ -168,7 +219,9 @@ async function likePost(postId, username, likesNum, status) {
       },
       data: {
         likes: Number(likesNum),
-        likedBy: objectsArr
+        likedBy: {
+          set: objectsArr
+        }
       },
     });
 

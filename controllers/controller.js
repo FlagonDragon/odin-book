@@ -113,11 +113,11 @@ async function statusPost(req, res) {
 
 async function followPost(req, res) {
 
-  const { username, followerName } = req.body;
+  const { username, followerName, status } = req.body;
 
   console.log(req.body);
 
-  const updateUser = await db.followUser(username, followerName);
+  const updateUser = await db.followUser(username, followerName, status);
 
   return res.send(updateUser);
   
