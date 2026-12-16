@@ -4,9 +4,9 @@ import jwt from 'jsonwebtoken';
 import dotenv from 'dotenv';
 dotenv.config();
 
-function homeGet(req, res) {
+async function homeGet(req, res) {
 
-  res.send('Homepage');
+  res.send({homepage: 'homepage'});
 
 };
 

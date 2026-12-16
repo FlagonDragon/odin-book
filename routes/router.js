@@ -14,6 +14,8 @@ router.get('/users', controller.usersGet);
 
 router.get('/users/:username', controller.userGet);
 
+router.post("/status", controller.statusPost);
+
 router.post('/follow', controller.followPost);
 
 router.post('/request', controller.requestPost);
