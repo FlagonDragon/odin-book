@@ -175,6 +175,17 @@ async function requestUser(username, requesterName, action) {
   
 }
 
+async function updateStatus(username, status) {
+
+  const updateUser = await prisma.user.update({
+    where: { username: username },
+    data: { status: status},
+  });
+
+  console.log("Update user:", updateUser);
+   
+}
+
 async function createPost(title, content, authorName) {
 
   const post = await prisma.post.create({
@@ -313,6 +324,7 @@ export default {
   getUsers,
   followUser,
   requestUser,
+  updateStatus,
   createPost,
   getPosts,
   getPost,
