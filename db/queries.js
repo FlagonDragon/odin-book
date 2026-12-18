@@ -21,6 +21,13 @@ async function getUser(username) {
   const user = await prisma.user.findUnique({
     where: { username: username },
     include: {
+      posts: {
+        include: {
+          likedBy: true,
+          comments: true,
+        },
+        orderBy : { id: "desc" },
+      },
       followers: true,
       following: true,
       requesters: true,
@@ -208,6 +215,7 @@ async function getPosts() {
     include: {
       likedBy: true,
     },
+    orderBy: { id: "desc" },
   });
 
   return posts;
