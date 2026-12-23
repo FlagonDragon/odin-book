@@ -137,13 +137,71 @@ async function requestPost(req, res) {
 
 async function createPostPost(req, res) {
 
-  const { title, content, authorName } = req.body;
+  const { title, content, authorName, picture } = req.body;
+
+  console.log(req.body);
+
+  // return res.status(200).json({ controllerBody: req.body, controllerFile: req.file })
 
   try {
 
-    const newPost = await db.createPost(title, content, authorName);
+    let newPost;
+
+    if (picture) {
+
+      console.log('WORKINGGGGGG');
+    
+      console.log('req.body: ');
+      console.log(req.body);
+
+      console.log('req.file: ');
+      console.log(req.file);
+
+      const filepath = req.file.path;
+      
+      const cloudUpload = await db.cloudinaryUpload(res, filepath);
+      
+      const imgUrl = cloudUpload.url;
+
+      newPost = await db.createPost(title, content, authorName, imgUrl);
+
+    } else {
+
+      newPost = await db.createPost(title, content, authorName);
+
+    }
 
     return res.send(newPost);
+
+  } catch(error) {
+
+    return res.status(500).json({ error });
+
+  }
+
+};
+
+async function picturePost(req, res) {
+
+  try {
+
+    console.log('WORKINGGGGGG');
+    
+    console.log('req.body: ');
+    console.log(req.body);
+
+    console.log('req.file: ');
+    console.log(req.file);
+
+    return res.send(req.file);
+
+    // const filepath = req.file.path;
+    
+    // const cloudUpload = await db.cloudinaryUpload(res, filepath);
+  
+    // const fileUrl = cloudUpload.url;
+
+    // return res.send(fileUrl);
 
   } catch(error) {
 
@@ -247,6 +305,7 @@ export default {
   requestPost,
   postsGet,
   createPostPost,
+  picturePost,
   postsGet,
   postIdGet,
   likePostPost,

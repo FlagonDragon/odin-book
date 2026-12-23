@@ -30,8 +30,10 @@ model Post {
   id        Int     @id @default(autoincrement()) 
   title     String
   content   String
+  picture   String?
   author    User    @relation(fields: [authorName], references: [username]) 
   authorName String 
+  timestamp DateTime @default(now())
   likes     Int     @default(0) 
   likedBy   User[]  @relation("PostLikes")
   comments Comment[]
@@ -42,6 +44,7 @@ model Comment {
   content   String
   author    User    @relation(fields: [authorName], references: [username]) 
   authorName String 
+  timestamp DateTime @default(now())
   post    Post      @relation(fields: [postId], references: [id]) 
   postId  Int @default(1)
 }

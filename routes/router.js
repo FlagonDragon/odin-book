@@ -2,6 +2,10 @@ import Router from 'express';
 import passport from 'passport';
 import controller from '../controllers/controller.js';
 
+import { createRequire } from "module";
+const require = createRequire(import.meta.url);
+const upload = require("../middleware/multer");
+
 const router = Router();
 
 router.get("/", controller.homeGet);
@@ -24,7 +28,9 @@ router.get('/posts/', controller.postsGet);
 
 router.get('/posts/:postId', controller.postIdGet);
 
-router.post('/create-post', controller.createPostPost);
+router.post('/create-post', upload.single('myfile'), controller.createPostPost);
+
+router.post('/picture', upload.single('myfile'), controller.picturePost);
 
 router.post('/like-post', controller.likePostPost);
 

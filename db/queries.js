@@ -1,5 +1,8 @@
-import { json } from "body-parser";
 import { prisma } from "../lib/prisma.js";
+
+import { createRequire } from "module";
+const require = createRequire(import.meta.url);
+const cloudinary = require("../utils/cloudinary.js");
 
 async function createUser(username, password) {
 
@@ -24,7 +27,9 @@ async function getUser(username) {
       posts: {
         include: {
           likedBy: true,
-          comments: true,
+          comments: {
+            orderBy : { id: "desc" },
+          }
         },
         orderBy : { id: "desc" },
       },
@@ -193,15 +198,32 @@ async function updateStatus(username, status) {
    
 }
 
-async function createPost(title, content, authorName) {
+async function createPost(title, content, authorName, picture) {
 
-  const post = await prisma.post.create({
-    data: {
-      title: title,
-      content: content,
-      authorName: authorName,
-    },
-  });
+  let post;
+
+  if (picture) {
+
+    post = await prisma.post.create({
+      data: {
+        title: title,
+        content: content,
+        authorName: authorName,
+        picture: picture,
+      },
+    });
+
+  } else {
+
+    post = await prisma.post.create({
+      data: {
+        title: title,
+        content: content,
+        authorName: authorName,
+      },
+    });
+
+  }
 
   console.log("Created post:", post);
 
@@ -214,6 +236,7 @@ async function getPosts() {
   const posts = await prisma.post.findMany({
     include: {
       likedBy: true,
+      comments: true,
     },
     orderBy: { id: "desc" },
   });
@@ -228,7 +251,9 @@ async function getPost(postId) {
     where: { id: Number(postId) },
     include: {
       likedBy: true,
-      comments: true,
+      comments: {
+        orderBy : { id: "desc" },
+      }
     },
   });
 
@@ -326,6 +351,27 @@ async function deleteComment(commentId) {
  
 }
 
+function cloudinaryUpload(res, filepath) {
+
+  return cloudinary.uploader.upload(filepath, function (err, result){
+
+    if(err) {
+
+      console.log(err);
+
+      return res.status(500).json({
+        success: false,
+        message: "Error"
+      })
+
+    }
+
+    return result;
+    
+  });
+          
+}
+
 export default {
   createUser,
   getUser,
@@ -338,6 +384,7 @@ export default {
   getPost,
   likePost,
   createComment,
-  deleteComment
+  deleteComment,
+  cloudinaryUpload,
 };
 
