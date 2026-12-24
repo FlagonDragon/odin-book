@@ -123,9 +123,10 @@ async function editProfilePost(req, res) {
       
       const imgUrl = cloudUpload.url;
 
-      console.log(imgUrl);
+      // replace for https to avoid mixed content error on frontend deploy
+      let httpsUrl = imgUrl.replace("http", "https");
       
-      await db.updateProfile(username, status, imgUrl);
+      await db.updateProfile(username, status, httpsUrl);
 
     } else {
 
@@ -193,7 +194,10 @@ async function createPostPost(req, res) {
       
       const imgUrl = cloudUpload.url;
 
-      newPost = await db.createPost(title, content, authorName, imgUrl);
+      // replace for https to avoid mixed content error on frontend deploy
+      let httpsUrl = imgUrl.replace("http", "https");
+
+      newPost = await db.createPost(title, content, authorName, httpsUrl);
 
     } else {
 
