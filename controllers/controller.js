@@ -110,8 +110,6 @@ async function editProfilePost(req, res) {
   try {
 
     if (picture) {
-
-      console.log('WORKINGGGGGG');
     
       console.log('req.body: ');
       console.log(req.body);
@@ -182,8 +180,6 @@ async function createPostPost(req, res) {
     let newPost;
 
     if (picture) {
-
-      console.log('WORKINGGGGGG');
     
       console.log('req.body: ');
       console.log(req.body);
@@ -218,8 +214,6 @@ async function createPostPost(req, res) {
 async function picturePost(req, res) {
 
   try {
-
-    console.log('WORKINGGGGGG');
     
     console.log('req.body: ');
     console.log(req.body);
