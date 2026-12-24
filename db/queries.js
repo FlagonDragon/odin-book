@@ -187,12 +187,30 @@ async function requestUser(username, requesterName, action) {
   
 }
 
-async function updateStatus(username, status) {
+async function updateProfile(username, status, picture) {
 
-  const updateUser = await prisma.user.update({
-    where: { username: username },
-    data: { status: status},
-  });
+  let updateUser;
+
+  if (picture) {
+
+    updateUser = await prisma.user.update({
+      where: { username: username },
+      data: { 
+        status: status,
+        picture: picture,
+      },
+    });
+
+  } else {
+
+    updateUser = await prisma.user.update({
+      where: { username: username },
+      data: { 
+        status: status,
+      },
+    });
+
+  }
 
   console.log("Update user:", updateUser);
    
@@ -378,7 +396,7 @@ export default {
   getUsers,
   followUser,
   requestUser,
-  updateStatus,
+  updateProfile,
   createPost,
   getPosts,
   getPost,

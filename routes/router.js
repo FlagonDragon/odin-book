@@ -18,7 +18,7 @@ router.get('/users', controller.usersGet);
 
 router.get('/users/:username', controller.userGet);
 
-router.post("/status", controller.statusPost);
+router.post("/edit-profile", upload.single('myfile'), controller.editProfilePost);
 
 router.post('/follow', controller.followPost);
 

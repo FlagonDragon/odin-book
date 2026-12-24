@@ -17,6 +17,7 @@ model User {
   username  String @unique
   password String
   status String @default("Hello!")
+  picture   String?
   posts Post[]
   comments Comment[]
   followers User[]  @relation("UserFollows")

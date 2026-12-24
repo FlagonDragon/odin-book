@@ -101,13 +101,47 @@ async function usernameGet(req, res) {
 
 };
 
-async function statusPost(req, res) {
+async function editProfilePost(req, res) {
 
-  const { username, status } = req.body;
+  const { username, status, picture} = req.body;
 
-  await db.updateStatus(username, status);
-  
-  res.status(200).json({ message: "Status updated succesfully!" });
+  // return res.status(200).json({ controllerBody: req.body, controllerFile: req.file })
+
+  try {
+
+    if (picture) {
+
+      console.log('WORKINGGGGGG');
+    
+      console.log('req.body: ');
+      console.log(req.body);
+
+      console.log('req.file: ');
+      console.log(req.file);
+
+      const filepath = req.file.path;
+      
+      const cloudUpload = await db.cloudinaryUpload(res, filepath);
+      
+      const imgUrl = cloudUpload.url;
+
+      console.log(imgUrl);
+      
+      await db.updateProfile(username, status, imgUrl);
+
+    } else {
+
+      await db.updateProfile(username, status);
+
+    }
+
+    return res.status(200).json({ message: "Status updated succesfully!" });
+
+  } catch(error) {
+
+    return res.status(500).json({ error });
+
+  }
 
 };
 
@@ -300,7 +334,7 @@ export default {
   userGet,
   usersGet,
   usernameGet,
-  statusPost,
+  editProfilePost,
   followPost,
   requestPost,
   postsGet,
